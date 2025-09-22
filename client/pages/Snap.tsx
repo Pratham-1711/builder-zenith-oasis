@@ -2,12 +2,13 @@ import MobileShell from "@/components/layout/MobileShell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useRef, useState, useEffect, useMemo } from "react";
-import { Camera, Mic, Square, Trash2, Check } from "lucide-react";
+import { Camera, Mic, Square, Trash2, Check, Wand2, Loader2 } from "lucide-react";
 import { snapsStore } from "@/data/snaps";
 import { useNavigate } from "react-router-dom";
 import { useLocationState } from "@/context/location";
 import type { AiDescribeRequest, AiDescribeResponse } from "@shared/api";
 import { toast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function Snap() {
   const fileInputCam = useRef<HTMLInputElement>(null);
@@ -188,10 +189,13 @@ export default function Snap() {
           </div>
         ) : null}
 
-        {/* Description with embedded mic */}
+        {/* Description with embedded mic and AI */}
         <div className="relative rounded-2xl border bg-card shadow-sm">
           <Textarea
-            className="min-h-[140px] w-full resize-none rounded-2xl border-0 bg-transparent p-4 pr-12 shadow-none focus-visible:ring-0"
+            className={cn(
+              "min-h-[140px] w-full resize-none rounded-2xl border-0 bg-transparent p-4 pr-24 shadow-none focus-visible:ring-0",
+              aiLoading && "opacity-70"
+            )}
             value={description}
             onChange={(e) => {
               setDescription(e.target.value);
@@ -200,6 +204,26 @@ export default function Snap() {
             placeholder="Describe the problem…"
             rows={6}
           />
+          {/* Subtle spinner overlay when generating */}
+          {aiLoading ? (
+            <div className="pointer-events-none absolute bottom-3 right-20 text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" />
+            </div>
+          ) : null}
+          {/* AI Auto-fill */}
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={aiLoading || (!hasMedia)}
+            onClick={() => runAI("Generate a concise description from the media")}
+            className="absolute bottom-2 right-12 h-8 rounded-full px-2.5 text-xs shadow-sm"
+            aria-label="AI Auto-fill"
+          >
+            <Wand2 className="mr-1 size-4" />
+            Auto-fill
+          </Button>
+          {/* Mic control */}
           {!recording ? (
             <Button
               type="button"
