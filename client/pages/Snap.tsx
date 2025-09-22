@@ -161,7 +161,7 @@ export default function Snap() {
 
         {/* Media preview */}
         {imageDataUrl ? (
-          <div className="overflow-hidden rounded-xl border bg-card">
+          <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
             <img src={imageDataUrl} alt="Selected" className="w-full aspect-[4/3] object-cover" />
             <div className="flex items-center justify-between p-2">
               <span className="text-xs text-muted-foreground">Photo selected</span>
