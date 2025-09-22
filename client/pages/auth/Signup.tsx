@@ -10,7 +10,7 @@ export default function Signup() {
       bottom={<p className="text-xs text-muted-foreground">If you'd like to know more about how we collect, use and look after your personal information, please refer to our <a className="underline" href="#">Privacy Collection Notice</a> and <a className="underline" href="#">Privacy Policy</a>.</p>}
     >
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const form = e.currentTarget as HTMLFormElement;
           const fd = new FormData(form);
