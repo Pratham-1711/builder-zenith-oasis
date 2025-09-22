@@ -15,10 +15,26 @@ export default function Signup() {
           const form = e.currentTarget as HTMLFormElement;
           const fd = new FormData(form);
           const email = (fd.get("email") as string) || "";
+          const first = String(fd.get("first")||"");
+          const last = String(fd.get("last")||"");
+          const phone = String(fd.get("phone")||"");
+          const user_id = crypto.randomUUID();
           try {
-            const next = { first: String(fd.get("first")||""), last: String(fd.get("last")||""), email, phone: String(fd.get("phone")||"") };
+            const next = { id: user_id, first, last, email, phone, role: "citizen" };
             localStorage.setItem("app:user", JSON.stringify(next));
             localStorage.setItem("app:promptLocation", "1");
+          } catch {}
+          try {
+            const { db, serverTimestamp } = await import("@/lib/firebase");
+            const { doc, setDoc } = await import("firebase/firestore");
+            await setDoc(doc(db, "users", user_id), {
+              user_id,
+              name: `${first} ${last}`.trim(),
+              phone,
+              email,
+              role: "citizen",
+              joined_at: serverTimestamp(),
+            });
           } catch {}
           navigate(`/auth/verify-email?email=${encodeURIComponent(email)}`);
         }}
