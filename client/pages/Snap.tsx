@@ -2,7 +2,7 @@ import MobileShell from "@/components/layout/MobileShell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useRef, useState, useEffect, useMemo } from "react";
-import { Camera, Image as ImageIcon, Mic, Square, Loader2, Wand2, Trash2, Check } from "lucide-react";
+import { Camera, Mic, Square, Trash2, Check } from "lucide-react";
 import { snapsStore } from "@/data/snaps";
 import { useNavigate } from "react-router-dom";
 import { useLocationState } from "@/context/location";
@@ -11,7 +11,6 @@ import { toast } from "@/hooks/use-toast";
 
 export default function Snap() {
   const fileInputCam = useRef<HTMLInputElement>(null);
-  const fileInputGallery = useRef<HTMLInputElement>(null);
 
   const [imageDataUrl, setImageDataUrl] = useState<string | undefined>();
   const [audioDataUrl, setAudioDataUrl] = useState<string | undefined>();
@@ -43,9 +42,6 @@ export default function Snap() {
 
   function onPickCamera() {
     fileInputCam.current?.click();
-  }
-  function onPickGallery() {
-    fileInputGallery.current?.click();
   }
 
   function readFileAsDataUrl(file: File): Promise<string> {
@@ -166,7 +162,6 @@ export default function Snap() {
     <MobileShell>
       <div className="space-y-4">
         <h1 className="mb-1 text-2xl font-bold">Snap</h1>
-        <p className="text-sm text-muted-foreground">Add a photo, a voice note, and a short description.</p>
 
         {/* Media preview */}
         {imageDataUrl ? (
@@ -179,64 +174,55 @@ export default function Snap() {
           </div>
         ) : null}
 
-        {audioDataUrl ? (
-          <div className="rounded-xl border bg-card p-3">
-            <div className="mb-2 text-sm font-medium">Voice note</div>
-            <audio src={audioDataUrl} controls className="w-full" />
-            <div className="mt-2 flex justify-end">
-              <Button size="sm" variant="ghost" onClick={clearAudio}><Trash2 className="mr-1"/>Remove</Button>
-            </div>
-          </div>
-        ) : null}
-
-        {/* Controls */}
-        <div className="grid grid-cols-3 gap-3">
-          <Button variant="secondary" onClick={onPickCamera} className="h-14 flex-col">
-            <Camera className="mb-1" />
-            <span className="text-xs">Camera</span>
+        {/* Primary camera control */}
+        <div className="flex justify-center">
+          <Button onClick={onPickCamera} className="h-24 w-24 rounded-full shadow-lg bg-primary text-primary-foreground active:scale-95">
+            <Camera className="size-9" />
           </Button>
-          <Button variant="secondary" onClick={onPickGallery} className="h-14 flex-col">
-            <ImageIcon className="mb-1" />
-            <span className="text-xs">Gallery</span>
-          </Button>
-          {!recording ? (
-            <Button variant="secondary" onClick={startRecording} className="h-14 flex-col">
-              <Mic className="mb-1" />
-              <span className="text-xs">Voice</span>
-            </Button>
-          ) : (
-            <Button variant="destructive" onClick={stopRecording} className="h-14 flex-col">
-              <Square className="mb-1" />
-              <span className="text-xs">Stop {timeStr}</span>
-            </Button>
-          )}
         </div>
         <input ref={fileInputCam} onChange={onFileChange} type="file" accept="image/*" capture="environment" className="hidden" />
-        <input ref={fileInputGallery} onChange={onFileChange} type="file" accept="image/*" className="hidden" />
 
-        {/* Description with AI */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-medium">Description</label>
-            <Button variant="ghost" size="sm" disabled={!hasMedia || aiLoading} onClick={() => runAI("Summarize the issue")}>
-              {aiLoading ? <Loader2 className="mr-2 animate-spin" /> : <Wand2 className="mr-2" />} Auto-fill
-            </Button>
-          </div>
+        {/* Description with embedded mic */}
+        <div className="relative rounded-2xl border bg-card shadow-sm">
           <Textarea
+            className="min-h-[140px] w-full resize-none rounded-2xl border-0 bg-transparent p-4 pr-12 shadow-none focus-visible:ring-0"
             value={description}
             onChange={(e) => {
               setDescription(e.target.value);
               setDirty(true);
             }}
-            placeholder="Describe the problem..."
-            rows={5}
+            placeholder="Describe the problem…"
+            rows={6}
           />
-          {aiError ? <p className="text-xs text-destructive">{aiError}</p> : null}
-          <div className="flex justify-end">
-            <Button onClick={onSubmit} disabled={!description.trim()}>
-              <Check className="mr-2" /> Save to My Snaps
+          {!recording ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              onClick={startRecording}
+              className="absolute bottom-3 right-3 rounded-full shadow-sm"
+              aria-label="Record voice note"
+            >
+              <Mic />
             </Button>
-          </div>
+          ) : (
+            <Button
+              type="button"
+              variant="destructive"
+              size="icon"
+              onClick={stopRecording}
+              className="absolute bottom-3 right-3 rounded-full shadow-sm"
+              aria-label="Stop recording"
+            >
+              <Square />
+            </Button>
+          )}
+        </div>
+
+        <div className="pt-1">
+          <Button className="w-full" onClick={onSubmit} disabled={!description.trim()}>
+            <Check className="mr-2" /> Submit
+          </Button>
         </div>
       </div>
     </MobileShell>
