@@ -102,10 +102,6 @@ export default function Snap() {
     mediaRecorderRef.current?.stream.getTracks().forEach((t) => t.stop());
   }
 
-  function clearAudio() {
-    setAudioDataUrl(undefined);
-  }
-
   async function runAI(hint?: string) {
     try {
       if (!hasMedia) return;
