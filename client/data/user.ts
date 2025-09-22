@@ -1,8 +1,10 @@
 export interface UserProfile {
+  id?: string;
   first?: string;
   last?: string;
   email?: string;
   phone?: string;
+  role?: "citizen" | "admin" | "authority";
 }
 
 export interface UserSettings {
