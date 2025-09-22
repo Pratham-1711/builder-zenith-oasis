@@ -12,7 +12,7 @@ import { toast } from "@/hooks/use-toast";
 export default function Snap() {
   const fileInputCam = useRef<HTMLInputElement>(null);
 
-  const [imageDataUrl, setImageDataUrl] = useState<string | undefined>();
+  const [images, setImages] = useState<string[]>([]);
   const [audioDataUrl, setAudioDataUrl] = useState<string | undefined>();
   const [recording, setRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -32,13 +32,13 @@ export default function Snap() {
 
   // Auto-AI when media changes and user hasn't typed yet
   useEffect(() => {
-    if ((imageDataUrl || audioDataUrl) && !dirty) {
+    if ((images.length > 0 || audioDataUrl) && !dirty) {
       void runAI("Auto-filled from media");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [imageDataUrl, audioDataUrl]);
+  }, [images, audioDataUrl]);
 
-  const hasMedia = !!imageDataUrl || !!audioDataUrl;
+  const hasMedia = images.length > 0 || !!audioDataUrl;
 
   function onPickCamera() {
     fileInputCam.current?.click();
@@ -57,11 +57,11 @@ export default function Snap() {
     const f = e.target.files?.[0];
     if (!f) return;
     const dataUrl = await readFileAsDataUrl(f);
-    setImageDataUrl(dataUrl);
+    setImages((prev) => [...prev, dataUrl]);
   }
 
-  function clearImage() {
-    setImageDataUrl(undefined);
+  function removeImage(idx: number) {
+    setImages((prev) => prev.filter((_, i) => i !== idx));
   }
 
   async function startRecording() {
@@ -107,7 +107,7 @@ export default function Snap() {
       if (!hasMedia) return;
       setAiLoading(true);
       setAiError(null);
-      const payload: AiDescribeRequest = { imageDataUrl, audioDataUrl, hint };
+      const payload: AiDescribeRequest = { imageDataUrls: images, audioDataUrl, hint };
       const res = await fetch("/api/ai/describe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -141,7 +141,7 @@ export default function Snap() {
       createdAt: Date.now(),
       status: "submitted",
       location: loc.cityLine || "Near you",
-      image: imageDataUrl,
+      image: images[0],
     });
     toast({ title: "Snap saved", description: "View it in My Snaps" });
     navigate("/snaps");
@@ -159,17 +159,6 @@ export default function Snap() {
       <div className="space-y-4">
         <h1 className="mb-1 text-2xl font-bold">Snap</h1>
 
-        {/* Media preview */}
-        {imageDataUrl ? (
-          <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
-            <img src={imageDataUrl} alt="Selected" className="w-full aspect-[4/3] object-cover" />
-            <div className="flex items-center justify-between p-2">
-              <span className="text-xs text-muted-foreground">Photo selected</span>
-              <Button size="sm" variant="ghost" onClick={clearImage}><Trash2 className="mr-1"/>Remove</Button>
-            </div>
-          </div>
-        ) : null}
-
         {/* Primary camera control */}
         <div className="flex justify-center">
           <Button onClick={onPickCamera} className="h-24 w-24 rounded-full shadow-lg bg-primary text-primary-foreground active:scale-95">
@@ -177,6 +166,27 @@ export default function Snap() {
           </Button>
         </div>
         <input ref={fileInputCam} onChange={onFileChange} type="file" accept="image/*" capture="environment" className="hidden" />
+
+        {/* Thumbnails row */}
+        {images.length > 0 ? (
+          <div className="-mx-4 px-4">
+            <div className="flex gap-3 overflow-x-auto pb-1">
+              {images.map((src, idx) => (
+                <div key={idx} className="relative h-20 w-24 shrink-0 overflow-hidden rounded-lg border bg-card shadow-sm">
+                  <img src={src} alt="" className="h-full w-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => removeImage(idx)}
+                    className="absolute right-1 top-1 rounded-md bg-background/80 px-1.5 py-0.5 text-xs shadow hover:bg-background"
+                    aria-label="Remove photo"
+                  >
+                    <Trash2 className="size-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         {/* Description with embedded mic */}
         <div className="relative rounded-2xl border bg-card shadow-sm">
