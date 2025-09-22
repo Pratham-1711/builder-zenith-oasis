@@ -35,7 +35,7 @@ const App = () => (
         <Route path="/auth/start" element={<Start />} />
         <Route path="/auth/intro2" element={<Intro2 />} />
         <Route path="/snaps" element={<Snaps />} />
-        <Route path="/snap" element={<Placeholder title="Snap" />} />
+        <Route path="/snap" element={<Snap />} />
         <Route path="/account" element={<Account />} />
         <Route path="/more" element={<More />} />
         <Route path="/repost" element={<Repost />} />
