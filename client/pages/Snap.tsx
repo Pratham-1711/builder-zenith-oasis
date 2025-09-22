@@ -9,6 +9,10 @@ import { useLocationState } from "@/context/location";
 import type { AiDescribeRequest, AiDescribeResponse } from "@shared/api";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { db, storage, serverTimestamp } from "@/lib/firebase";
+import { ref, uploadString, getDownloadURL } from "firebase/storage";
+import { doc, setDoc } from "firebase/firestore";
+import { userStore } from "@/data/user";
 
 export default function Snap() {
   const fileInputCam = useRef<HTMLInputElement>(null);
@@ -132,10 +136,13 @@ export default function Snap() {
     }
   }
 
-  function onSubmit() {
+  async function onSubmit() {
     const title = description ? `${description.substring(0, 40)}${description.length > 40 ? "…" : ""}` : "New Snap";
+    const id = crypto.randomUUID();
+
+    // Save locally (for offline UX)
     snapsStore.add({
-      id: crypto.randomUUID(),
+      id,
       title,
       category: "General",
       description,
@@ -144,6 +151,35 @@ export default function Snap() {
       location: loc.cityLine || "Near you",
       image: images[0],
     });
+
+    // Upload first image to Firebase Storage and create complaint document
+    try {
+      let mediaUrl = "";
+      if (images[0]) {
+        const imgRef = ref(storage, `complaints/${id}/image_0`);
+        await uploadString(imgRef, images[0], "data_url");
+        mediaUrl = await getDownloadURL(imgRef);
+      }
+      const u = userStore.get();
+      const user_id = u?.id || "anonymous";
+      const coords = loc.coords;
+      await setDoc(doc(db, "complaints", id), {
+        complaint_id: id,
+        user_id,
+        title,
+        description,
+        media_url: mediaUrl,
+        category: "general",
+        location: coords ? { lat: coords.lat, lng: coords.lon } : undefined,
+        status: "pending",
+        priority: "medium",
+        created_at: serverTimestamp(),
+        updated_at: serverTimestamp(),
+      });
+    } catch (err) {
+      // Non-blocking
+    }
+
     toast({ title: "Snap saved", description: "View it in My Snaps" });
     navigate("/snaps");
   }
