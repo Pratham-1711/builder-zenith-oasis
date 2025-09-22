@@ -19,8 +19,9 @@ export const aiDescribe: RequestHandler = async (req, res) => {
       return;
     }
 
-    const { imageDataUrl, audioDataUrl, hint } = req.body as {
+    const { imageDataUrl, imageDataUrls, audioDataUrl, hint } = req.body as {
       imageDataUrl?: string;
+      imageDataUrls?: string[];
       audioDataUrl?: string;
       hint?: string;
     };
@@ -35,9 +36,13 @@ export const aiDescribe: RequestHandler = async (req, res) => {
       },
     ];
 
-    if (imageDataUrl) {
+    const images: string[] = [];
+    if (Array.isArray(imageDataUrls)) images.push(...imageDataUrls);
+    if (imageDataUrl) images.push(imageDataUrl);
+
+    for (const img of images) {
       try {
-        const inline = dataUrlToInlineData(imageDataUrl);
+        const inline = dataUrlToInlineData(img);
         parts.push({ inlineData: inline });
       } catch {}
     }
