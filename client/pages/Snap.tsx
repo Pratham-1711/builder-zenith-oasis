@@ -2,7 +2,15 @@ import MobileShell from "@/components/layout/MobileShell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useRef, useState, useEffect, useMemo } from "react";
-import { Camera, Mic, Square, Trash2, Check, Wand2, Loader2 } from "lucide-react";
+import {
+  Camera,
+  Mic,
+  Square,
+  Trash2,
+  Check,
+  Wand2,
+  Loader2,
+} from "lucide-react";
 import { snapsStore } from "@/data/snaps";
 import { useNavigate } from "react-router-dom";
 import { useLocationState } from "@/context/location";
@@ -75,9 +83,12 @@ export default function Snap() {
       const mime = MediaRecorder.isTypeSupported("audio/webm")
         ? "audio/webm"
         : MediaRecorder.isTypeSupported("audio/mp4")
-        ? "audio/mp4"
-        : undefined;
-      const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+          ? "audio/mp4"
+          : undefined;
+      const mr = new MediaRecorder(
+        stream,
+        mime ? { mimeType: mime } : undefined,
+      );
       const chunks: BlobPart[] = [];
       mr.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) chunks.push(ev.data);
@@ -96,9 +107,15 @@ export default function Snap() {
       mediaRecorderRef.current = mr;
       setRecording(true);
       setRecordMs(0);
-      timerRef.current = window.setInterval(() => setRecordMs((ms) => ms + 100), 100) as unknown as number;
+      timerRef.current = window.setInterval(
+        () => setRecordMs((ms) => ms + 100),
+        100,
+      ) as unknown as number;
     } catch (err) {
-      toast({ title: "Microphone blocked", description: "Please allow mic access to record a voice note." });
+      toast({
+        title: "Microphone blocked",
+        description: "Please allow mic access to record a voice note.",
+      });
     }
   }
 
@@ -112,7 +129,11 @@ export default function Snap() {
       if (!hasMedia) return;
       setAiLoading(true);
       setAiError(null);
-      const payload: AiDescribeRequest = { imageDataUrls: images, audioDataUrl, hint };
+      const payload: AiDescribeRequest = {
+        imageDataUrls: images,
+        audioDataUrl,
+        hint,
+      };
       const res = await fetch("/api/ai/describe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -137,7 +158,9 @@ export default function Snap() {
   }
 
   async function onSubmit() {
-    const title = description ? `${description.substring(0, 40)}${description.length > 40 ? "…" : ""}` : "New Snap";
+    const title = description
+      ? `${description.substring(0, 40)}${description.length > 40 ? "…" : ""}`
+      : "New Snap";
     const id = crypto.randomUUID();
 
     // Save locally (for offline UX)
@@ -198,19 +221,36 @@ export default function Snap() {
 
         {/* Primary camera control */}
         <div className="flex justify-center">
-          <Button onClick={onPickCamera} className="h-24 w-24 rounded-full shadow-lg bg-primary text-primary-foreground active:scale-95">
+          <Button
+            onClick={onPickCamera}
+            className="h-24 w-24 rounded-full shadow-lg bg-primary text-primary-foreground active:scale-95"
+          >
             <Camera className="size-9" />
           </Button>
         </div>
-        <input ref={fileInputCam} onChange={onFileChange} type="file" accept="image/*" capture="environment" className="hidden" />
+        <input
+          ref={fileInputCam}
+          onChange={onFileChange}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+        />
 
         {/* Thumbnails row */}
         {images.length > 0 ? (
           <div className="-mx-4 px-4">
             <div className="flex gap-3 overflow-x-auto pb-1">
               {images.map((src, idx) => (
-                <div key={idx} className="relative h-20 w-24 shrink-0 overflow-hidden rounded-lg border bg-card shadow-sm">
-                  <img src={src} alt="" className="h-full w-full object-cover" />
+                <div
+                  key={idx}
+                  className="relative h-20 w-24 shrink-0 overflow-hidden rounded-lg border bg-card shadow-sm"
+                >
+                  <img
+                    src={src}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
                   <button
                     type="button"
                     onClick={() => removeImage(idx)}
@@ -230,7 +270,7 @@ export default function Snap() {
           <Textarea
             className={cn(
               "min-h-[140px] w-full resize-none rounded-2xl border-0 bg-transparent p-4 pr-24 shadow-none focus-visible:ring-0",
-              aiLoading && "opacity-70"
+              aiLoading && "opacity-70",
             )}
             value={description}
             onChange={(e) => {
@@ -251,8 +291,10 @@ export default function Snap() {
             type="button"
             variant="secondary"
             size="sm"
-            disabled={aiLoading || (!hasMedia)}
-            onClick={() => runAI("Generate a concise description from the media")}
+            disabled={aiLoading || !hasMedia}
+            onClick={() =>
+              runAI("Generate a concise description from the media")
+            }
             className="absolute bottom-2 right-12 h-8 rounded-full px-2.5 text-xs shadow-sm"
             aria-label="AI Auto-fill"
           >
@@ -286,7 +328,11 @@ export default function Snap() {
         </div>
 
         <div className="pt-1">
-          <Button className="w-full" onClick={onSubmit} disabled={!description.trim()}>
+          <Button
+            className="w-full"
+            onClick={onSubmit}
+            disabled={!description.trim()}
+          >
             <Check className="mr-2" /> Submit
           </Button>
         </div>
