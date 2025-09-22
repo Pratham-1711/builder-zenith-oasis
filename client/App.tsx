@@ -22,7 +22,7 @@ import PhoneAuth from "./pages/auth/Phone";
 import Start from "./pages/auth/Start";
 import Intro2 from "./pages/auth/Intro2";
 import Repost from "./pages/Repost";
-
+import Snap from "./pages/Snap";
 
 const App = () => (
   <TooltipProvider>
