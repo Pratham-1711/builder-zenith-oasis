@@ -12,7 +12,8 @@ export interface DemoResponse {
 }
 
 export interface AiDescribeRequest {
-  imageDataUrl?: string;
+  imageDataUrl?: string; // backwards-compat
+  imageDataUrls?: string[];
   audioDataUrl?: string;
   hint?: string;
 }
