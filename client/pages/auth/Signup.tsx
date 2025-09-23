@@ -58,6 +58,7 @@ export default function Signup() {
               phone,
               email,
               role: "citizen",
+              location: loc?.coords ? { lat: loc.coords.lat, lng: loc.coords.lon } : undefined,
               joined_at: serverTimestamp(),
             });
           } catch {}
