@@ -21,20 +21,22 @@ export default function Snaps() {
         <ul className="space-y-3">
           {items.map((it) => (
             <li key={it.id} className="rounded-2xl border bg-card">
-              <div className="p-4">
-                <div className="flex items-center justify-between text-sm text-muted-foreground">
-                  <span>{new Date(it.createdAt).toLocaleString()}</span>
-                  <Status status={it.status} />
+              <a href={`/snaps/${it.id}`} className="block focus:outline-none focus:ring-2 focus:ring-ring rounded-2xl">
+                <div className="p-4">
+                  <div className="flex items-center justify-between text-sm text-muted-foreground">
+                    <span>{new Date(it.createdAt).toLocaleString()}</span>
+                    <Status status={it.status} />
+                  </div>
+                  <h3 className="mt-1 text-base font-semibold">{it.title}</h3>
+                  <p className="text-sm text-muted-foreground">{it.description}</p>
                 </div>
-                <h3 className="mt-1 text-base font-semibold">{it.title}</h3>
-                <p className="text-sm text-muted-foreground">{it.description}</p>
-              </div>
-              {it.image ? (
-                <div className="mx-4 mb-3 overflow-hidden rounded-xl">
-                  <img src={it.image} alt="" className="aspect-[16/9] w-full object-cover"/>
-                </div>
-              ) : null}
-              <div className="px-4 pb-4 text-xs text-muted-foreground">{it.location}</div>
+                {(it.images && it.images.length ? it.images[0] : it.image) ? (
+                  <div className="mx-4 mb-3 overflow-hidden rounded-xl">
+                    <img src={(it.images && it.images.length ? it.images[0] : it.image) as string} alt="" className="aspect-[16/9] w-full object-cover"/>
+                  </div>
+                ) : null}
+                <div className="px-4 pb-4 text-xs text-muted-foreground">{it.location}</div>
+              </a>
             </li>
           ))}
         </ul>
