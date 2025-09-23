@@ -2,8 +2,11 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import FormScreen from "@/components/auth/FormScreen";
 
+import { useLocationState } from "@/context/location";
+
 export default function Signup() {
   const navigate = useNavigate();
+  const loc = useLocationState();
 
   return (
     <FormScreen
