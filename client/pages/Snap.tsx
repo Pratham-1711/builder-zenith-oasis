@@ -173,6 +173,8 @@ export default function Snap() {
       status: "submitted",
       location: loc.cityLine || "Near you",
       image: images[0],
+      images: images.length ? images : undefined,
+      audio: audioDataUrl,
     });
 
     // Upload first image to Firebase Storage and create complaint document
