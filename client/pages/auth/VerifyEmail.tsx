@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import FormScreen from "@/components/auth/FormScreen";
-import { Button } from "@/components/ui/button";
 
 export default function VerifyEmail() {
   const [params] = useSearchParams();
