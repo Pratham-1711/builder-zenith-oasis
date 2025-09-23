@@ -192,7 +192,7 @@ export default function Snap() {
         title,
         description,
         media_url: mediaUrl,
-        category: "general",
+        category: "garbage",
         location: coords ? { lat: coords.lat, lng: coords.lon } : undefined,
         status: "pending",
         priority: "medium",
