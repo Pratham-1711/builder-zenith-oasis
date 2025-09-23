@@ -7,20 +7,30 @@ import { Button } from "@/components/ui/button";
 export default function SnapDetails() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const item: SnapItem | undefined = useMemo(() => snapsStore.all().find((s) => s.id === id), [id]);
+  const item: SnapItem | undefined = useMemo(
+    () => snapsStore.all().find((s) => s.id === id),
+    [id],
+  );
 
   if (!item) {
     return (
       <MobileShell>
         <div className="mx-auto max-w-sm text-center py-24">
           <h1 className="text-2xl font-bold mb-2">Snap not found</h1>
-          <Button variant="secondary" onClick={() => navigate(-1)}>Go back</Button>
+          <Button variant="secondary" onClick={() => navigate(-1)}>
+            Go back
+          </Button>
         </div>
       </MobileShell>
     );
   }
 
-  const images = item.images && item.images.length ? item.images : item.image ? [item.image] : [];
+  const images =
+    item.images && item.images.length
+      ? item.images
+      : item.image
+        ? [item.image]
+        : [];
 
   return (
     <MobileShell>
@@ -30,7 +40,10 @@ export default function SnapDetails() {
         <div className="-mx-4 mb-4 px-4">
           <div className="flex gap-3 overflow-x-auto pb-1">
             {images.map((src, idx) => (
-              <div key={idx} className="relative h-44 w-64 shrink-0 overflow-hidden rounded-xl border bg-card shadow-sm">
+              <div
+                key={idx}
+                className="relative h-44 w-64 shrink-0 overflow-hidden rounded-xl border bg-card shadow-sm"
+              >
                 <img src={src} alt="" className="h-full w-full object-cover" />
               </div>
             ))}
@@ -42,7 +55,9 @@ export default function SnapDetails() {
       {item.description ? (
         <div className="rounded-xl border bg-card p-4 shadow-sm">
           <h2 className="mb-1 text-lg font-semibold">Description</h2>
-          <p className="text-sm text-muted-foreground whitespace-pre-wrap">{item.description}</p>
+          <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+            {item.description}
+          </p>
         </div>
       ) : null}
 
