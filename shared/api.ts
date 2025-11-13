@@ -10,3 +10,14 @@
 export interface DemoResponse {
   message: string;
 }
+
+export interface AiDescribeRequest {
+  imageDataUrl?: string; // backwards-compat
+  imageDataUrls?: string[];
+  audioDataUrl?: string;
+  hint?: string;
+}
+
+export interface AiDescribeResponse {
+  description: string;
+}

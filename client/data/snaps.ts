@@ -8,7 +8,9 @@ export interface SnapItem {
   createdAt: number;
   status: SnapStatus;
   location?: string;
-  image?: string; // data URL or path
+  image?: string; // legacy primary image
+  images?: string[]; // list of images (data URLs or paths)
+  audio?: string; // voice note data URL or path
   repostOf?: { title: string; blurb?: string };
 }
 
@@ -46,6 +48,7 @@ export const snapsStore = {
           status: "submitted",
           location: "Near you",
           image: "/placeholder.svg",
+          images: ["/placeholder.svg"],
         },
         {
           id: crypto.randomUUID(),
@@ -56,6 +59,7 @@ export const snapsStore = {
           status: "in_progress",
           location: "CBD",
           image: "/placeholder.svg",
+          images: ["/placeholder.svg"],
         },
       ]);
     }
